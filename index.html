@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutricionista Claudia - Asesoramiento Nutricional Personalizado</title>
+    
+    <!-- Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Estilo personalizado para usar la fuente Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Animación suave para el scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Estilos para el modal con efecto de nueva ventana */
+        .modal {
+            transition: transform 0.4s ease-in-out;
+            transform: translateX(100%); /* Comienza fuera de la pantalla a la derecha */
+            will-change: transform; /* Ayuda al rendimiento de la animación */
+        }
+        .modal.is-open {
+            transform: translateX(0); /* Se desliza a la vista */
+        }
+        /* Evita el scroll en el body cuando el modal está abierto */
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* --- Estilos para el Carrusel Infinito y Arrastrable --- */
+        .carousel-container {
+            overflow-x: auto;
+            position: relative;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            cursor: grab;
+            scroll-behavior: auto; /* Mejora la sensación del arrastre */
+        }
+        /* Ocultar la barra de scroll */
+        .carousel-container::-webkit-scrollbar { display: none; }
+        .carousel-container { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .carousel-track {
+            display: flex;
+            /* 7 tarjetas originales + 7 duplicadas = 14. w-80 (20rem) + space-x-8 (2rem) = 22rem por tarjeta */
+            width: calc(22rem * 14);
+            user-select: none; /* Evita la selección de texto al arrastrar */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- =========== Header / Navbar =========== --><header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-green-600">Nutri<span class="text-gray-700">Vida</span></a>
+            
+            <!-- Menú para escritorio --><div class="hidden md:flex space-x-8 items-center">
+                <a href="#inicio" class="text-gray-600 hover:text-green-600 transition duration-300">Inicio</a>
+                <a href="#sobre-mi" class="text-gray-600 hover:text-green-600 transition duration-300">Sobre Mí</a>
+                <a href="#servicios" class="text-gray-600 hover:text-green-600 transition duration-300">Servicios</a>
+                <a href="#recetas" class="text-gray-600 hover:text-green-600 transition duration-300">Recetas</a>
+                <a href="#contacto" class="bg-green-500 text-white px-4 py-2 rounded-full hover:bg-green-600 transition duration-300">Pide tu cita</a>
+            </div>
+
+            <!-- Botón para menú móvil --><div class="md:hidden">
+                <button id="menu-btn" class="text-gray-700 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+        
+        <!-- Menú desplegable para móvil --><div id="mobile-menu" class="hidden md:hidden bg-white">
+            <a href="#inicio" class="block py-2 px-6 text-sm hover:bg-green-50">Inicio</a>
+            <a href="#sobre-mi" class="block py-2 px-6 text-sm hover:bg-green-50">Sobre Mí</a>
+            <a href="#servicios" class="block py-2 px-6 text-sm hover:bg-green-50">Servicios</a>
+            <a href="#recetas" class="block py-2 px-6 text-sm hover:bg-green-50">Recetas</a>
+            <a href="#contacto" class="block py-2 px-6 text-sm hover:bg-green-50">Contacto</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- =========== Sección Hero / Inicio =========== --><section id="inicio" class="relative text-white h-[60vh] md:h-[80vh] flex items-center">
+            <!-- Imagen de fondo --><div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('fondo.png');">
+                <!-- Capa oscura para mejorar legibilidad --><div class="absolute inset-0 bg-black opacity-40"></div>
+            </div>
+            
+            <div class="container mx-auto px-6 text-center relative z-10">
+                <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-4">Transforma tu vida, bocado a bocado</h1>
+                <p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto">Alcanza tus objetivos de salud y bienestar con un plan nutricional diseñado solo para ti.</p>
+                <a href="#servicios" class="bg-green-500 text-white px-8 py-3 rounded-full font-semibold hover:bg-green-600 transition duration-300 text-lg">Descubre mis servicios</a>
+            </div>
+        </section>
+
+        <!-- =========== Sección Sobre Mí =========== --><section id="sobre-mi" class="py-20 relative">
+            <!-- Imagen de fondo --><div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('fondito.png');">
+                <!-- Capa semitransparente para mejorar legibilidad --><div class="absolute inset-0 bg-green-50 opacity-80"></div>
+            </div>
+            
+            <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
+                <!-- Columna de imagen --><div class="bg-green-100 rounded-lg shadow-2xl p-8 flex justify-center items-center">
+                    <!-- Imagen de perfil con fondo transparente --><img src="fotoperfil.png" alt="Retrato del nutricionista" class="object-contain w-full max-w-xs md:max-w-sm">
+                </div>
+                <!-- Columna de texto --><div class="text-center md:text-left">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Hola, soy Claudia</h2>
+                    <p class="text-green-600 font-semibold mb-6">Nutricionista Dietista Colegiada</p>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Mi pasión es ayudar a las personas a encontrar un equilibrio con la comida y a disfrutar de un estilo de vida saludable sin dietas restrictivas. Creo en una nutrición basada en la ciencia, pero adaptada a tus gustos, rutinas y necesidades.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        Juntos crearemos un plan que te nutra por dentro y por fuera, permitiéndote alcanzar tu mejor versión de una forma sostenible y deliciosa.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========== Sección de Servicios =========== -->
+<section id="servicios" class="py-20 relative">
+    <!-- Imagen de fondo -->
+    <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('fondito2.png');"></div>
+    
+    <div class="container mx-auto px-6 text-center relative z-10">
+        <h2 class="text-3xl font-bold mb-2">Mis Servicios</h2>
+        <p class="text-gray-600 mb-12 max-w-2xl mx-auto">Planes personalizados para ayudarte a conseguir tus metas.</p>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- Tarjeta de servicio 1 -->
+            <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                <div class="flex justify-center mb-4">
+                    <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center overflow-hidden">
+                        <img src="nutriciondeportiva.png" alt="Nutrición Deportiva" class="w-18 h-18 object-contain">
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Nutrición Deportiva</h3>
+                <p class="text-gray-600">Optimiza tu rendimiento y recuperación con un plan de alimentación adaptado a tu disciplina deportiva y objetivos.</p>
+            </div>
+
+            <!-- Tarjeta de servicio 2 -->
+            <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                <div class="flex justify-center mb-4">
+                   <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center overflow-hidden">
+                        <img src="controldelpeso.png" alt="Control de Peso" class="w-18 h-18 object-contain">
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Control de Peso</h3>
+                <p class="text-gray-600">Aprende a gestionar tu peso de forma saludable y duradera, sin efecto rebote y disfrutando del proceso.</p>
+            </div>
+            
+            <!-- Tarjeta de servicio 3 -->
+            <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                <div class="flex justify-center mb-4">
+                   <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center overflow-hidden">
+                        <img src="nutricionclinica.png" alt="Nutrición Clínica" class="w-18 h-18 object-contain">
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Nutrición Clínica</h3>
+                <p class="text-gray-600">Asesoramiento para patologías específicas (diabetes, colesterol, alergias) mejorando tu calidad de vida a través de la comida.</p>
+            </div>
+        </div>
+    </div>
+</section>
+        <!-- =========== Sección de Recetas =========== --><section id="recetas" class="py-20 relative">
+            <!-- Imagen de fondo --><div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('fondito.png');">
+                <!-- Capa semitransparente para mejorar legibilidad --><div class="absolute inset-0 bg-green-50 opacity-80"></div>
+            </div>
+            
+            <div class="container mx-auto px-6 relative z-10">
+                <h2 class="text-3xl font-bold mb-2 text-center">Recetas Saludables</h2>
+                <p class="text-gray-600 mb-12 max-w-2xl mx-auto text-center">Inspiración para tus comidas del día a día.</p>
+                
+                <!-- Contenedor del Carrusel --><div class="carousel-container">
+                    <div class="carousel-track space-x-8">
+                        <!-- Tarjetas Originales --><div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="bolarrozintegral.png" alt="Bol de arroz integral con salmón" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Bol de Arroz con Salmón y Aguacate🥑</h3>
+                                <p class="text-gray-600 text-sm mb-4">Idea de receta rápida, rica y saludable.</p>
+                                <button data-modal-target="recipe-modal-1" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="lubina.png" alt="Lubina asada con patata y cebolla" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Lubina Asada con Patata y Cebolla🐟</h3>
+                                <p class="text-gray-600 text-sm mb-4">Un clásico al horno, delicioso y muy fácil de preparar.</p>
+                                <button data-modal-target="recipe-modal-2" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="wokdearroz.png" alt="Wok de arroz integral con ternera y verduras" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Wok de Arroz con Ternera y Verduras🍛</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una comida sencilla, rica y saludable para cualquier día.</p>
+                                <button data-modal-target="recipe-modal-3" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="ensaladaventresca.png" alt="Ensalada de pimientos de piquillo con ventresca" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Ensalada de Pimientos y Ventresca🌶️</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una ensalada completa, fresca y llena de sabor.</p>
+                                <button data-modal-target="recipe-modal-4" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="arrozalacubana.png" alt="Arroz a la cubana con plátano a la plancha" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Arroz a la Cubana Saludable🍌</h3>
+                                <p class="text-gray-600 text-sm mb-4">Un plato rápido que nos aporta mucha energía.</p>
+                                <button data-modal-target="recipe-modal-5" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="crepesdeespinacas.png" alt="Crepes de espinacas con jamón y queso crema" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Crepes de Espinacas y Jamón🥬</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una forma deliciosa de comer espinacas, ¡incluso si no te gustan!</p>
+                                <button data-modal-target="recipe-modal-6" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="burrataconhigo.png" alt="Burrata con higos caramelizados" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Burrata con Higos Caramelizados💚</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una receta sencilla y deliciosa con una de mis frutas favoritas.</p>
+                                <button data-modal-target="recipe-modal-7" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Tarjetas Duplicadas para el efecto infinito --><div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="bolarrozintegral.png" alt="Bol de arroz integral con salmón" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Bol de Arroz con Salmón y Aguacate🥑</h3>
+                                <p class="text-gray-600 text-sm mb-4">Idea de receta rápida, rica y saludable.</p>
+                                <button data-modal-target="recipe-modal-1" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="lubina.png" alt="Lubina asada con patata y cebolla" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Lubina Asada con Patata y Cebolla🐟</h3>
+                                <p class="text-gray-600 text-sm mb-4">Un clásico al horno, delicioso y muy fácil de preparar.</p>
+                                <button data-modal-target="recipe-modal-2" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="wokdearroz.png" alt="Wok de arroz integral con ternera y verduras" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Wok de Arroz con Ternera y Verduras🍛</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una comida sencilla, rica y saludable para cualquier día.</p>
+                                <button data-modal-target="recipe-modal-3" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="ensaladaventresca.png" alt="Ensalada de pimientos de piquillo con ventresca" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Ensalada de Pimientos y Ventresca🌶️</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una ensalada completa, fresca y llena de sabor.</p>
+                                <button data-modal-target="recipe-modal-4" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="arrozalacubana.png" alt="Arroz a la cubana con plátano a la plancha" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Arroz a la Cubana Saludable🍌</h3>
+                                <p class="text-gray-600 text-sm mb-4">Un plato rápido que nos aporta mucha energía.</p>
+                                <button data-modal-target="recipe-modal-5" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="crepesdeespinacas.png" alt="Crepes de espinacas con jamón y queso crema" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Crepes de Espinacas y Jamón🥬</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una forma deliciosa de comer espinacas, ¡incluso si no te gustan!</p>
+                                <button data-modal-target="recipe-modal-6" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 w-80 bg-gray-50 rounded-lg shadow-lg overflow-hidden">
+                            <img src="burrataconhigo.png" alt="Burrata con higos caramelizados" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold mb-2">Burrata con Higos Caramelizados💚</h3>
+                                <p class="text-gray-600 text-sm mb-4">Una receta sencilla y deliciosa con una de mis frutas favoritas.</p>
+                                <button data-modal-target="recipe-modal-7" class="open-modal-btn text-green-600 font-semibold hover:underline">Ver receta &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========== Sección de Contacto =========== --><section id="contacto" class="py-20 bg-green-700 text-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl font-bold mb-4">¿Listo para empezar tu cambio?</h2>
+                <p class="mb-8 max-w-xl mx-auto">Contacta conmigo para una primera valoración gratuita. ¡Estoy deseando conocerte y ayudarte!</p>
+                <a href="https://wa.me/34654310942?text=Hola,%20me%20gustaría%20pedir%20una%20cita%20de%20valoración." target="_blank" class="bg-white text-green-700 px-8 py-3 rounded-full font-bold hover:bg-gray-200 transition duration-300">
+                    Pide tu Cita por WhatsApp
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========== Modals de Recetas (Ahora como nuevas ventanas) =========== --><!-- Modal 1: Bol de Arroz con Salmón --><div id="recipe-modal-1" class="modal fixed inset-0 bg-gray-50 z-[100] h-screen w-screen overflow-y-auto">
+        <header class="sticky top-0 bg-white border-b p-4 flex justify-between items-center z-10">
+            <h2 class="text-xl font-bold text-gray-800 truncate">Bol de Arroz con Salmón y Aguacate</h2>
+            <button data-modal-close="recipe-modal-1" class="close-modal-btn bg-gray-200 hover:bg-red-500 text-gray-700 hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-300">
+                 <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    <!-- Columna de la Imagen --><div>
+                        <img src="bolarrozintegral.png" alt="Bol de arroz integral con salmón" class="w-full h-auto object-cover">
+                    </div>
+                    <!-- Columna del Texto --><div>
+                        <!-- Card de Ingredientes --><div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-carrot mr-3 text-green-500"></i>Ingredientes</h3>
+                            <ul class="list-none text-gray-700 space-y-2">
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 lomo de salmón</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 vasito de arroz integral</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1/2 aguacate</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Edamames</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Salsa de soja y Miel</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Semillas de sésamo</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceite de oliva virgen extra y Sal</span></li>
+                            </ul>
+                        </div>
+                        <!-- Card de Preparación --><div class="bg-white p-6 rounded-lg shadow-lg">
+                             <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-utensils mr-3 text-green-500"></i>Preparación</h3>
+                            <ol class="list-none space-y-4 text-gray-700">
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">1</span><span>Comenzamos hirviendo los edamames unos minutos y retiramos la cáscara.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">2</span><span>Cortamos el salmón en dados y lo doramos con aceite de oliva y sal al gusto.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">3</span><span>Añadimos una cucharadita de miel y un chorrito de salsa de soja y dejamos que reduzca unos minutos.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">4</span><span>Emplatamos con el arroz integral, el salmón, los edamames y el aguacate laminado.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">5</span><span>Decoramos con las semillas de sésamo y ¡a disfrutar!</span></li>
+                            </ol>
+                        </div>
+                        <!-- Card de Video --><div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mt-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-2">Vídeo Orientativo</h3>
+                            <p>
+                                Tengo el vídeo con la preparación de esta receta en mi perfil de Instagram. 
+                                <a href="https://www.instagram.com/reel/DP0cluDiAbN/?igsh=d2tyeHgwenhqczFn" target="_blank" class="font-bold hover:underline">Pulsa aquí para verlo &rarr;</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 2: Lubina Asada --><div id="recipe-modal-2" class="modal fixed inset-0 bg-gray-50 z-[100] h-screen w-screen overflow-y-auto">
+        <header class="sticky top-0 bg-white border-b p-4 flex justify-between items-center z-10">
+            <h2 class="text-xl font-bold text-gray-800 truncate">Lubina Asada con Patata y Cebolla</h2>
+            <button data-modal-close="recipe-modal-2" class="close-modal-btn bg-gray-200 hover:bg-red-500 text-gray-700 hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-300">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    <!-- Columna de la Imagen --><div>
+                        <img src="lubina.png" alt="Lubina asada con patata y cebolla" class="w-full h-auto object-cover">
+                    </div>
+                    <!-- Columna del Texto --><div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-carrot mr-3 text-green-500"></i>Ingredientes (2 raciones)</h3>
+                            <ul class="list-none text-gray-700 space-y-2">
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 lubina</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>2-3 patatas medianas</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>2-3 cebollas dulces</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Vino blanco</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceite de oliva virgen extra y Sal</span></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-utensils mr-3 text-green-500"></i>Preparación</h3>
+                            <ol class="list-none space-y-4 text-gray-700">
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">1</span><span>Pelar, lavar y cortar en rodajas las patatas y cebollas. Colocar en la bandeja de horno con aceite y sal.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">2</span><span>Hornear a 180ºC durante 1 hora aproximadamente.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">3</span><span>Cuando las patatas estén dorando, añadir el pescado, un chorrito de aceite, sal y un buen chorro de vino blanco.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">4</span><span>Hornear 25-30 minutos más y listo para servir.</span></li>
+                            </ol>
+                        </div>
+                        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mt-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-2">Vídeo Orientativo</h3>
+                            <p>
+                                Tengo el vídeo con la preparación de esta receta en mi perfil de Instagram. 
+                                <a href="https://www.instagram.com/reel/DPngY3WiNAI/?igsh=amZjMjdnbmVoNHJ1" target="_blank" class="font-bold hover:underline">Pulsa aquí para verlo &rarr;</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Wok de Arroz --><div id="recipe-modal-3" class="modal fixed inset-0 bg-gray-50 z-[100] h-screen w-screen overflow-y-auto">
+        <header class="sticky top-0 bg-white border-b p-4 flex justify-between items-center z-10">
+            <h2 class="text-xl font-bold text-gray-800 truncate">Wok de Arroz con Ternera y Verduras</h2>
+            <button data-modal-close="recipe-modal-3" class="close-modal-btn bg-gray-200 hover:bg-red-500 text-gray-700 hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-300">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    <div>
+                        <img src="wokdearroz.png" alt="Wok de arroz integral con ternera y verduras" class="w-full h-auto object-cover">
+                    </div>
+                    <div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-carrot mr-3 text-green-500"></i>Ingredientes</h3>
+                            <ul class="list-none text-gray-700 space-y-2">
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>150g de ternera</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1/2 cebolla, 1 zanahoria, 1 trozo de lombarda</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 vasito de arroz integral</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Edamames (opcional)</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Salsa de soja</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceite de oliva virgen extra y Sal</span></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-utensils mr-3 text-green-500"></i>Preparación</h3>
+                            <ol class="list-none space-y-4 text-gray-700">
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">1</span><span>Cortar la cebolla, la zanahoria y la lombarda.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">2</span><span>Añadir aceite en una sartén y cocinar las verduras con un poco de sal.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">3</span><span>Cortar la ternera en dados y dorarla junto con las verduras.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">4</span><span>Hervir los edamames y añadirlos a la sartén.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">5</span><span>Añadir el arroz integral cocido y salsa de soja al gusto.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">6</span><span>Mezclar y ¡a disfrutar!</span></li>
+                            </ol>
+                        </div>
+                        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mt-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-2">Vídeo Orientativo</h3>
+                            <p>
+                                Tengo el vídeo con la preparación de esta receta en mi perfil de Instagram. 
+                                <a href="https://www.instagram.com/reel/DPia50miNG_/?igsh=M2cyb3pqMGU2djBv" target="_blank" class="font-bold hover:underline">Pulsa aquí para verlo &rarr;</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Ensalada de Pimientos --><div id="recipe-modal-4" class="modal fixed inset-0 bg-gray-50 z-[100] h-screen w-screen overflow-y-auto">
+        <header class="sticky top-0 bg-white border-b p-4 flex justify-between items-center z-10">
+            <h2 class="text-xl font-bold text-gray-800 truncate">Ensalada de Pimientos y Ventresca</h2>
+            <button data-modal-close="recipe-modal-4" class="close-modal-btn bg-gray-200 hover:bg-red-500 text-gray-700 hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-300">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    <div>
+                        <img src="ensaladaventresca.png" alt="Ensalada de pimientos de piquillo con ventresca" class="w-full h-auto object-cover">
+                    </div>
+                    <div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-carrot mr-3 text-green-500"></i>Ingredientes</h3>
+                            <ul class="list-none text-gray-700 space-y-2">
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 bote de pimientos de piquillo</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 lata de ventresca de atún</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>2 huevos duros</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceitunas negras</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Mini mozzarellas</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceite de oliva virgen extra y Sal</span></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-utensils mr-3 text-green-500"></i>Preparación</h3>
+                            <ol class="list-none space-y-4 text-gray-700">
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">1</span><span>Cortar los pimientos en tiras y hervir los dos huevos.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">2</span><span>Emplatar con los pimientos, los lomos de ventresca, los huevos duros, las mini mozzarellas y las aceitunas.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">3</span><span>Aliñar la ensalada con aceite de oliva y sal. ¡Y a disfrutar!</span></li>
+                            </ol>
+                        </div>
+                        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mt-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-2">Vídeo Orientativo</h3>
+                            <p>
+                                Tengo el vídeo con la preparación de esta receta en mi perfil de Instagram. 
+                                <a href="https://www.instagram.com/reel/DPS5dJVCKIv/?igsh=MTM2cG5xeHRrZWF1Nw%3D%3D" target="_blank" class="font-bold hover:underline">Pulsa aquí para verlo &rarr;</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 5: Arroz a la Cubana --><div id="recipe-modal-5" class="modal fixed inset-0 bg-gray-50 z-[100] h-screen w-screen overflow-y-auto">
+        <header class="sticky top-0 bg-white border-b p-4 flex justify-between items-center z-10">
+            <h2 class="text-xl font-bold text-gray-800 truncate">Arroz a la Cubana Saludable</h2>
+            <button data-modal-close="recipe-modal-5" class="close-modal-btn bg-gray-200 hover:bg-red-500 text-gray-700 hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-300">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    <div>
+                        <img src="arrozalacubana.png" alt="Arroz a la cubana con plátano a la plancha" class="w-full h-auto object-cover">
+                    </div>
+                    <div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-carrot mr-3 text-green-500"></i>Ingredientes</h3>
+                            <ul class="list-none text-gray-700 space-y-2">
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>120gr arroz integral cocido o 1 vasito</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1-2 huevos</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Tomate frito</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 plátano</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceite de oliva virgen extra y Sal</span></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-utensils mr-3 text-green-500"></i>Preparación</h3>
+                            <ol class="list-none space-y-4 text-gray-700">
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">1</span><span>Hervir el arroz y cocinar el plátano en una sartén hasta que caramelice.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">2</span><span>Cocinar un huevo a la plancha con unas gotas de aceite de oliva.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">3</span><span>Emplatar con el arroz, la salsa de tomate, el huevo y el plátano.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">4</span><span>Añadir sal al gusto, ¡y a disfrutar!</span></li>
+                            </ol>
+                        </div>
+                        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mt-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-2">Vídeo Orientativo</h3>
+                            <p>
+                                Tengo el vídeo con la preparación de esta receta en mi perfil de Instagram. 
+                                <a href="https://www.instagram.com/reel/DPQaTGeiGNW/?igsh=d2xqeTJ5OXp4dWRw" target="_blank" class="font-bold hover:underline">Pulsa aquí para verlo &rarr;</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 6: Crepes de Espinacas --><div id="recipe-modal-6" class="modal fixed inset-0 bg-gray-50 z-[100] h-screen w-screen overflow-y-auto">
+        <header class="sticky top-0 bg-white border-b p-4 flex justify-between items-center z-10">
+            <h2 class="text-xl font-bold text-gray-800 truncate">Crepes de Espinacas con Jamón y Queso</h2>
+            <button data-modal-close="recipe-modal-6" class="close-modal-btn bg-gray-200 hover:bg-red-500 text-gray-700 hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-300">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    <div>
+                        <img src="crepesdeespinacas.png" alt="Crepes de espinacas" class="w-full h-auto object-cover">
+                    </div>
+                    <div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-carrot mr-3 text-green-500"></i>Ingredientes</h3>
+                            <ul class="list-none text-gray-700 space-y-2">
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>50g de espinacas crudas</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 huevo</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Ingredientes para el relleno: jamón, queso, pavo, aguacate, salmón…</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceite de oliva virgen extra</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Sal</span></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-utensils mr-3 text-green-500"></i>Preparación</h3>
+                            <ol class="list-none space-y-4 text-gray-700">
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">1</span><span>Trituramos las espinacas con los dos huevos y sal al gusto.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">2</span><span>Cocinamos las crepes en una sartén engrasada con un poquito de aceite de oliva, a mí la masa me dio para dos crepes grandes.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">3</span><span>Una vez cocinadas por los dos lados, rellenamos las crepes con lo que queramos, yo usé queso Philadelphia light y jamón serrano. Y a disfrutar!</span></li>
+                            </ol>
+                        </div>
+                        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mt-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-2">Vídeo Orientativo</h3>
+                            <p>
+                                Tengo el vídeo con la preparación de esta receta en mi perfil de Instagram. 
+                                <a href="https://www.instagram.com/reel/DPA5jcQCCLu/?igsh=MXAzYm8yMWJsbDA4OA==" target="_blank" class="font-bold hover:underline">Pulsa aquí para verlo &rarr;</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 7: Burrata con Higos --><div id="recipe-modal-7" class="modal fixed inset-0 bg-gray-50 z-[100] h-screen w-screen overflow-y-auto">
+        <header class="sticky top-0 bg-white border-b p-4 flex justify-between items-center z-10">
+            <h2 class="text-xl font-bold text-gray-800 truncate">Burrata con Higos Caramelizados</h2>
+            <button data-modal-close="recipe-modal-7" class="close-modal-btn bg-gray-200 hover:bg-red-500 text-gray-700 hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-300">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    <div>
+                        <img src="burrataconhigo.png" alt="Burrata con higos" class="w-full h-auto object-cover">
+                    </div>
+                    <div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-carrot mr-3 text-green-500"></i>Ingredientes</h3>
+                            <ul class="list-none text-gray-700 space-y-2">
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>4-5 higos</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>1 burrata</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Pistachos</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Miel</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Aceite de oliva virgen extra</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Albahaca</span></li>
+                                <li class="flex items-start"><span class="text-green-500 mr-2">&#10003;</span><span>Sal</span></li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h3 class="text-2xl font-bold mb-4 text-green-700 flex items-center"><i class="fas fa-utensils mr-3 text-green-500"></i>Preparación</h3>
+                            <ol class="list-none space-y-4 text-gray-700">
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">1</span><span>Se lavan los higos, se cortan en trozos y se colocan en una bandeja apta para horno. Se les echa por encima un chorrito de aceite de oliva y un poquito de miel y se cocinan en la freidora de aire unos 10 minutos a 180 grados.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">2</span><span>Se abre la burrata y se añaden los higos por encima.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">3</span><span>Se decora con hojas de albahaca y unos pistachos troceados.</span></li>
+                                <li class="flex items-start"><span class="bg-green-500 text-white rounded-full w-6 h-6 text-sm flex items-center justify-center mr-3 font-bold flex-shrink-0">4</span><span>Se aliña con aceite de oliva y sal al gusto. Y ya está listo para disfrutar!</span></li>
+                            </ol>
+                        </div>
+                        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mt-6 rounded-lg shadow-lg">
+                            <h3 class="text-xl font-bold mb-2">Vídeo Orientativo</h3>
+                            <p>
+                                Tengo el vídeo con la preparación de esta receta en mi perfil de Instagram. 
+                                <a href="https://www.instagram.com/reel/DOxdaZUiOxk/?igsh=cXpodnczaWI5ODcz" target="_blank" class="font-bold hover:underline">Pulsa aquí para verlo &rarr;</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- =========== Footer =========== --><footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+             <p>&copy; 2025 Claudia Nutricionista. Todos los derechos reservados.</p>
+             <div class="flex justify-center space-x-4 mt-4">
+                <a href="https://www.instagram.com/nutricionbyclaudia?igsh=MWpoNzgwYnA1cjBydQ==" target="_blank" class="hover:text-green-400"><i class="fab fa-instagram fa-lg"></i></a>
+                <a href="#" class="hover:text-green-400"><i class="fab fa-facebook fa-lg"></i></a>
+                <a href="#" class="hover:text-green-400"><i class="fab fa-linkedin fa-lg"></i></a>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- =========== Widget de WhatsApp Fijo =========== --><a href="https://wa.me/34654310942?text=Hola,%20me%20gustaría%20recibir%20más%20información." 
+       target="_blank" 
+       class="fixed bottom-5 left-5 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition-transform transform hover:scale-110 z-50"
+       aria-label="Contactar por WhatsApp">
+        <i class="fab fa-whatsapp fa-2x"></i>
+    </a>
+
+    <script>
+        // Lógica para el menú móvil
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        const mobileLinks = document.querySelectorAll('#mobile-menu a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Lógica para los modales de recetas
+        const openModalButtons = document.querySelectorAll('.open-modal-btn');
+        const closeModalButtons = document.querySelectorAll('.close-modal-btn'); // Cambiado a .close-modal-btn
+        const body = document.body;
+
+        openModalButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const modalId = button.getAttribute('data-modal-target');
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.add('is-open');
+                    body.classList.add('modal-open');
+                }
+            });
+        });
+
+        const closeModal = (modal) => {
+            if (modal) {
+                modal.classList.remove('is-open');
+                body.classList.remove('modal-open');
+            }
+        }
+
+        closeModalButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const modalId = button.getAttribute('data-modal-close');
+                const modal = document.getElementById(modalId);
+                closeModal(modal);
+            });
+        });
+
+        // --- Lógica para el carrusel arrastrable e infinito ---
+        const slider = document.querySelector('.carousel-container');
+        if (slider) {
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+            let autoScrollInterval;
+
+            const startAutoScroll = () => {
+                clearInterval(autoScrollInterval); // Evitar duplicados
+                autoScrollInterval = setInterval(() => {
+                    const scrollAmount = 1; // Velocidad del scroll
+                    const halfwayPoint = slider.scrollWidth / 2;
+
+                    // Si ha pasado el punto medio, se resetea para el efecto infinito
+                    if (slider.scrollLeft >= halfwayPoint) {
+                        slider.scrollLeft -= halfwayPoint;
+                    } else {
+                        slider.scrollLeft += scrollAmount;
+                    }
+                }, 25);
+            };
+
+            const stopAutoScroll = () => {
+                clearInterval(autoScrollInterval);
+            };
+
+            startAutoScroll(); // Iniciar al cargar la página
+
+            // Pausar con el ratón encima, reanudar al salir
+            slider.addEventListener('mouseenter', stopAutoScroll);
+            slider.addEventListener('mouseleave', () => {
+                if (!isDown) startAutoScroll();
+            });
+
+            // Funcionalidad de arrastre
+            slider.addEventListener('mousedown', (e) => {
+                isDown = true;
+                slider.style.cursor = 'grabbing';
+                startX = e.pageX - slider.offsetLeft;
+                scrollLeft = slider.scrollLeft;
+                stopAutoScroll();
+            });
+            
+            // Dejar de arrastrar al soltar el clic o salir del área
+            slider.addEventListener('mouseup', () => {
+                isDown = false;
+                slider.style.cursor = 'grab';
+            });
+
+            slider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - slider.offsetLeft;
+                const walk = (x - startX) * 1.5; // Multiplicador para que el arrastre sea más sensible
+                slider.scrollLeft = scrollLeft - walk;
+            });
+        }
+    </script>
+</body>
+</html>
+
